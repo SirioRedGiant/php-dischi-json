@@ -73,3 +73,6 @@ $dischi = [
         "genre" => "Epic-Metal"
     ],
 ];
+
+// $dischi_json_format = json_encode($dischi);
+// echo ($dischi_json_format);

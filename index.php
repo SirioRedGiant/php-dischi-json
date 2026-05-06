@@ -1,6 +1,40 @@
 <?php
+$data_file_path = "./data_json.json";
 
-require_once "./data.php";
+
+
+//! LOGICA AGGIUNTA di un nuovo disco
+
+if (isset($_POST['title']) && !empty($_POST['title'])) {
+
+    //^ lettura del file json: prima in stringa poi decodificato to php 
+    $json_string = file_get_contents($data_file_path);
+    $new_data_php_associative_array = json_decode($json_string, true);
+
+    //^ update di un nuovo disco dai dati del form
+    $new_disco_loader = [
+        "title"  => $_POST['title'],
+        "author" => $_POST['author'],
+        "year"   => $_POST['year'],
+        "poster" => $_POST['poster']
+    ];
+
+    //^ update del "database-php"
+    $new_data_php_associative_array[] = $new_disco_loader;
+
+    //^ conversione del database-php in quello universale json --> data_json.json
+    $string_updated_to_json = json_encode($new_data_php_associative_array, JSON_PRETTY_PRINT);
+    file_put_contents($data_file_path, $string_updated_to_json);
+
+    //^ Rinderizzazione dell'user alla pagina per pulire il POST -->(evita doppie aggiunte quando si refresha) 
+    header("Location: index.php");
+}
+
+// VISUALIZZAZIONE finale
+$json_string = file_get_contents($data_file_path);
+$dischi = json_decode($json_string, true);
+
+
 
 ?>
 
@@ -79,6 +113,15 @@ require_once "./data.php";
         }
         ?>
     </div>
+    <hr>
+    <form action="index.php" method="POST">
+        <h3>Aggiungi un nuovo disco</h3>
+        <input type="text" name="title" placeholder="Titolo" required>
+        <input type="text" name="author" placeholder="Artista" required>
+        <input type="number" name="year" placeholder="Anno" required>
+        <input type="text" name="poster" placeholder="URL Immagine Cover" required>
+        <button type="submit">Salva il tuo disco</button>
+    </form>
 </body>
 
 </html>
